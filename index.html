@@ -3,18 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Observatorio Inmobiliario de Cuenca | Análisis Georreferenciado</title>
+  <title>Observatorio Inmobiliario de Cuenca | Dashboard Estadístico BI & 3D</title>
 
-  <!-- Tipografía ejecutiva -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <!-- Leaflet CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
-  <!-- Librerías de datos y visualización -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <style>
@@ -23,11 +20,14 @@
       --cuenca-red-dark: #88071C;
       --cuenca-red-soft: #FDF2F4;
       --cuenca-gold: #F2B705;
+      --cuenca-gold-dark: #B48200;
       --cuenca-gold-soft: #FFFBEB;
       --slate-900: #0F172A;
+      --slate-800: #1E293B;
       --slate-700: #334155;
       --slate-500: #64748B;
       --slate-200: #E2E8F0;
+      --slate-100: #F1F5F9;
       --slate-50: #F8FAFC;
       --white: #FFFFFF;
     }
@@ -36,22 +36,21 @@
 
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: var(--slate-50);
+      background-color: var(--slate-100);
       color: var(--slate-900);
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Encabezado Ejecutivo Institucional */
     header {
-      background: linear-gradient(135deg, var(--cuenca-red-dark) 0%, var(--cuenca-red) 100%);
+      background: linear-gradient(125deg, var(--cuenca-red-dark) 0%, var(--cuenca-red) 75%, #CC1433 100%);
       color: var(--white);
       border-bottom: 4px solid var(--cuenca-gold);
-      padding: 1.35rem 2rem;
-      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.12);
+      padding: 1.25rem 2rem;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.14);
     }
 
     .header-inner {
-      max-width: 1420px;
+      max-width: 1460px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -67,90 +66,113 @@
     }
 
     .emblem {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
       background: var(--cuenca-gold);
       color: var(--cuenca-red-dark);
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 1.15rem;
-      letter-spacing: -0.03em;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      font-size: 1.2rem;
+      letter-spacing: -0.04em;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
     }
 
     .brand h1 {
-      font-size: 1.28rem;
+      font-size: 1.32rem;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
 
     .brand p {
       font-size: 0.82rem;
-      color: rgba(255, 255, 255, 0.85);
+      color: rgba(255, 255, 255, 0.88);
       margin-top: 2px;
     }
 
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .live-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .dot-gold {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cuenca-gold);
+    }
+
     .btn-reset {
-      background: rgba(255, 255, 255, 0.14);
-      color: var(--white);
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: var(--cuenca-gold);
+      color: var(--slate-900);
+      border: none;
       padding: 0.55rem 1.05rem;
       border-radius: 8px;
       font-size: 0.82rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       transition: all 0.2s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     }
 
     .btn-reset:hover {
-      background: var(--cuenca-gold);
-      color: var(--slate-900);
-      border-color: var(--cuenca-gold);
+      background: #FFD13B;
+      transform: translateY(-1px);
     }
 
     .container {
-      max-width: 1420px;
-      margin: 1.5rem auto;
+      max-width: 1460px;
+      margin: 1.4rem auto;
       padding: 0 1.5rem 3rem;
     }
 
-    /* Barra de Filtros Ejecutiva */
     .filters-bar {
       background: var(--white);
       border: 1px solid var(--slate-200);
       border-radius: 12px;
-      padding: 1rem 1.25rem;
+      padding: 0.95rem 1.25rem;
       margin-bottom: 1.25rem;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.9rem;
     }
 
     .filter-item label {
       display: block;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--slate-500);
-      margin-bottom: 0.35rem;
+      margin-bottom: 0.3rem;
     }
 
     .filter-item select {
       width: 100%;
-      padding: 0.52rem 0.75rem;
+      padding: 0.5rem 0.72rem;
       border-radius: 8px;
       border: 1px solid var(--slate-200);
       background: var(--slate-50);
       font-family: inherit;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
       color: var(--slate-900);
       cursor: pointer;
-      transition: border-color 0.15s;
     }
 
     .filter-item select:focus {
@@ -159,29 +181,34 @@
       background: var(--white);
     }
 
-    /* KPIs */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1rem;
-      margin-bottom: 1.5rem;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 1280px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
     .kpi-card {
       background: var(--white);
       border: 1px solid var(--slate-200);
-      border-left: 4px solid var(--cuenca-red);
+      border-top: 4px solid var(--cuenca-red);
       border-radius: 12px;
-      padding: 1.1rem 1.25rem;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      padding: 1rem 1.1rem;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
     }
 
-    .kpi-card.gold {
-      border-left-color: var(--cuenca-gold);
-    }
+    .kpi-card.gold { border-top-color: var(--cuenca-gold); }
+    .kpi-card.dark { border-top-color: var(--slate-900); }
 
     .kpi-label {
-      font-size: 0.72rem;
+      font-size: 0.69rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -189,7 +216,7 @@
     }
 
     .kpi-val {
-      font-size: 1.65rem;
+      font-size: 1.45rem;
       font-weight: 800;
       color: var(--slate-900);
       margin: 0.25rem 0;
@@ -197,7 +224,7 @@
     }
 
     .kpi-meta {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       color: var(--slate-500);
     }
 
@@ -206,74 +233,253 @@
       font-weight: 700;
     }
 
-    /* Layout Mapa + Gráficos */
-    .dashboard-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 1.5rem;
-      margin-bottom: 1.5rem;
+    /* Recuadro interactivo de Recomendación Estadística */
+    .advisor-card {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFFBEB 100%);
+      border: 1.5px solid #FDE68A;
+      border-left: 6px solid var(--cuenca-red);
+      border-radius: 14px;
+      padding: 1.05rem 1.35rem;
+      margin-bottom: 1.35rem;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
     }
 
-    @media (max-width: 1080px) {
-      .dashboard-grid { grid-template-columns: 1fr; }
+    .advisor-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .advisor-prompt h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--slate-900);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .advisor-prompt p {
+      font-size: 0.8rem;
+      color: var(--slate-600);
+      margin-top: 2px;
+    }
+
+    .btn-advisor {
+      background: linear-gradient(125deg, var(--cuenca-red-dark), var(--cuenca-red));
+      color: var(--white);
+      border: none;
+      padding: 0.68rem 1.25rem;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 12px rgba(184, 12, 40, 0.24);
+      transition: all 0.2s ease;
+    }
+
+    .btn-advisor:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(184, 12, 40, 0.32);
+    }
+
+    .advisor-result {
+      display: none;
+      margin-top: 1.1rem;
+      padding-top: 1.1rem;
+      border-top: 1px dashed #FCD34D;
+    }
+
+    .advisor-result.open {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .advisor-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1.1rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .advisor-grid { grid-template-columns: 1fr; }
+    }
+
+    .winner-box {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+    }
+
+    .winner-badge {
+      display: inline-block;
+      background: var(--cuenca-red);
+      color: var(--white);
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
+      margin-bottom: 0.45rem;
+    }
+
+    .winner-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--slate-900);
+      margin-bottom: 0.35rem;
+    }
+
+    .winner-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      margin: 0.75rem 0;
+    }
+
+    @media (max-width: 560px) {
+      .winner-metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .w-stat {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      padding: 0.45rem 0.6rem;
+    }
+
+    .w-stat span {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--slate-500);
+      text-transform: uppercase;
+    }
+
+    .w-stat strong {
+      font-size: 0.9rem;
+      color: var(--cuenca-red);
+      font-weight: 800;
+    }
+
+    .reasons-list {
+      list-style: none;
+      font-size: 0.81rem;
+      color: var(--slate-700);
+      line-height: 1.55;
+    }
+
+    .reasons-list li {
+      margin-bottom: 0.45rem;
+      padding-left: 1.1rem;
+      position: relative;
+    }
+
+    .reasons-list li::before {
+      content: "✔";
+      position: absolute;
+      left: 0;
+      color: var(--cuenca-red);
+      font-weight: 800;
     }
 
     .card {
       background: var(--white);
       border: 1px solid var(--slate-200);
       border-radius: 14px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
 
     .card-header {
-      padding: 0.95rem 1.25rem;
+      padding: 0.9rem 1.2rem;
       border-bottom: 1px solid var(--slate-200);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 0.5rem;
       background: var(--white);
+      flex-wrap: wrap;
     }
 
     .card-header h2 {
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: var(--slate-900);
     }
 
+    .card-subtitle {
+      font-size: 0.73rem;
+      color: var(--slate-500);
+      margin-top: 1px;
+    }
+
     .status-tag {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      padding: 0.25rem 0.65rem;
+      padding: 0.24rem 0.65rem;
       border-radius: 999px;
       background: var(--cuenca-red-soft);
       color: var(--cuenca-red);
+      white-space: nowrap;
+    }
+
+    .status-tag.gold {
+      background: var(--cuenca-gold-soft);
+      color: var(--cuenca-gold-dark);
+      border: 1px solid #FDE68A;
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 1.35rem;
+      margin-bottom: 1.35rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .top-grid { grid-template-columns: 1fr; }
     }
 
     #map {
       width: 100%;
-      height: 440px;
+      height: 360px;
       z-index: 1;
     }
 
     .parish-selector-bar {
-      padding: 0.85rem 1.25rem;
+      padding: 0.75rem 1.1rem;
       background: var(--slate-50);
       border-top: 1px solid var(--slate-200);
       display: flex;
       flex-wrap: wrap;
-      gap: 0.45rem;
+      gap: 0.4rem;
     }
 
     .chip {
       border: 1px solid var(--slate-200);
       background: var(--white);
       color: var(--slate-700);
-      padding: 0.35rem 0.75rem;
-      border-radius: 8px;
-      font-size: 0.78rem;
+      padding: 0.32rem 0.68rem;
+      border-radius: 7px;
+      font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s;
@@ -290,31 +496,201 @@
       color: var(--white);
     }
 
-    .charts-col {
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
+    .summary-table-wrap {
+      overflow-x: auto;
     }
 
-    .chart-container {
-      padding: 1rem 1.25rem;
-      height: 215px;
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+    }
+
+    .summary-table thead {
+      background: var(--slate-900);
+      color: var(--white);
+    }
+
+    .summary-table th {
+      padding: 0.7rem 0.8rem;
+      text-align: right;
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .summary-table th:first-child,
+    .summary-table td:first-child {
+      text-align: left;
+    }
+
+    .summary-table td {
+      padding: 0.68rem 0.8rem;
+      text-align: right;
+      border-bottom: 1px solid var(--slate-200);
+      color: var(--slate-700);
+    }
+
+    .summary-table tbody tr {
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .summary-table tbody tr:hover {
+      background: var(--cuenca-gold-soft);
+    }
+
+    .summary-table tbody tr.selected-row {
+      background: var(--cuenca-red-soft);
+      font-weight: 700;
+    }
+
+    .summary-table tfoot {
+      background: var(--slate-50);
+      font-weight: 800;
+      border-top: 2px solid var(--slate-200);
+    }
+
+    .summary-table tfoot td {
+      color: var(--slate-900);
+      padding: 0.75rem 0.8rem;
+    }
+
+    .table-footnote {
+      padding: 0.65rem 1rem;
+      background: var(--slate-50);
+      border-top: 1px solid var(--slate-200);
+      font-size: 0.73rem;
+      color: var(--slate-500);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .charts-grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.35rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 1.35rem;
+      margin-bottom: 1.35rem;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .charts-grid-2x2,
+      .bottom-grid { grid-template-columns: 1fr; }
+    }
+
+    .chart-box-lg {
+      padding: 1rem 1.2rem;
+      height: 290px;
       position: relative;
     }
 
-    /* Tabla Ejecutiva */
+    .chart-box-3d {
+      padding: 0.4rem 0.6rem;
+      height: 365px;
+      position: relative;
+    }
+
+    .infra-body {
+      padding: 1rem 1.2rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .infra-chart-wrap {
+      height: 205px;
+      position: relative;
+    }
+
+    .infra-summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      border-top: 1px solid var(--slate-200);
+      padding-top: 0.85rem;
+    }
+
+    .infra-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      background: var(--slate-50);
+      padding: 0.48rem 0.72rem;
+      border-radius: 8px;
+      border: 1px solid var(--slate-200);
+    }
+
+    .infra-row span {
+      font-weight: 600;
+      color: var(--slate-700);
+    }
+
+    .infra-row strong {
+      color: var(--cuenca-red);
+      font-weight: 800;
+    }
+
+    .theta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding: 0.65rem 1.2rem;
+      background: var(--slate-50);
+      border-top: 1px solid var(--slate-200);
+      font-size: 0.75rem;
+    }
+
+    .theta-pill {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-weight: 600;
+      color: var(--slate-800);
+    }
+
+    .theta-pill strong { color: var(--cuenca-red); }
+
+    .search-input {
+      padding: 0.42rem 0.75rem;
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-family: inherit;
+      width: 220px;
+      background: var(--slate-50);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--cuenca-red);
+      background: var(--white);
+    }
+
     .table-scroll {
       overflow-x: auto;
       max-height: 430px;
     }
 
-    table {
+    .detail-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
     }
 
-    thead {
+    .detail-table thead {
       background: var(--slate-900);
       color: var(--white);
       position: sticky;
@@ -322,30 +698,30 @@
       z-index: 2;
     }
 
-    th {
-      padding: 0.75rem 1rem;
+    .detail-table th {
+      padding: 0.72rem 0.95rem;
       text-align: left;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
 
-    td {
-      padding: 0.7rem 1rem;
+    .detail-table td {
+      padding: 0.65rem 0.95rem;
       border-bottom: 1px solid var(--slate-200);
       color: var(--slate-700);
     }
 
-    tbody tr:hover {
+    .detail-table tbody tr:hover {
       background-color: var(--cuenca-gold-soft);
     }
 
     .pill {
       display: inline-block;
-      padding: 0.18rem 0.55rem;
+      padding: 0.16rem 0.52rem;
       border-radius: 6px;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
     }
 
@@ -354,12 +730,128 @@
     .pill-si { background: #DCFCE7; color: #166534; }
     .pill-no { background: #F1F5F9; color: #475569; }
 
-    .ext-link {
+    .ficha-btn {
+      background: var(--cuenca-red-soft);
       color: var(--cuenca-red);
+      border: 1px solid rgba(184, 12, 40, 0.25);
+      padding: 0.26rem 0.62rem;
+      border-radius: 6px;
+      font-size: 0.74rem;
       font-weight: 700;
-      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s;
     }
-    .ext-link:hover { text-decoration: underline; }
+
+    .ficha-btn:hover {
+      background: var(--cuenca-red);
+      color: var(--white);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--white);
+      border-radius: 16px;
+      max-width: 520px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+      border-top: 5px solid var(--cuenca-gold);
+    }
+
+    .modal-head {
+      background: var(--cuenca-red-dark);
+      color: var(--white);
+      padding: 1.05rem 1.35rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-head h3 { font-size: 1rem; font-weight: 800; }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--white);
+      font-size: 1.45rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .modal-body { padding: 1.3rem; }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .detail-item {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 0.6rem 0.8rem;
+    }
+
+    .detail-item span {
+      display: block;
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--slate-500);
+    }
+
+    .detail-item strong {
+      font-size: 0.95rem;
+      color: var(--slate-900);
+    }
+
+    .benchmark-box {
+      background: var(--cuenca-gold-soft);
+      border: 1px solid #FDE68A;
+      border-radius: 10px;
+      padding: 0.8rem 0.95rem;
+      font-size: 0.81rem;
+      color: #78350F;
+      margin-bottom: 1rem;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .portal-link {
+      font-size: 0.77rem;
+      color: var(--slate-500);
+      text-decoration: underline;
+    }
+
+    .btn-primary-modal {
+      background: var(--cuenca-red);
+      color: var(--white);
+      border: none;
+      padding: 0.52rem 1.05rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.81rem;
+      cursor: pointer;
+    }
 
     footer {
       text-align: center;
@@ -379,15 +871,20 @@
       <div class="emblem">CU</div>
       <div>
         <h1>Observatorio Inmobiliario de Cuenca</h1>
-        <p>Análisis Estadístico y Georreferenciado del Mercado de Terrenos por Parroquia</p>
+        <p>Inteligencia de Mercado, Modelado Econométrico y Estadística Georreferenciada</p>
       </div>
     </div>
-    <button class="btn-reset" onclick="resetFilters()">Restablecer Vista General</button>
+    <div class="header-right">
+      <div class="live-pill">
+        <span class="dot-gold"></span>
+        <span>Base Territorial · 7 Parroquias</span>
+      </div>
+      <button class="btn-reset" onclick="resetFilters()">Restablecer Filtros</button>
+    </div>
   </div>
 </header>
 
 <div class="container">
-  <!-- Filtros -->
   <section class="filters-bar">
     <div class="filter-item">
       <label for="fParroquia">Parroquia</label>
@@ -429,116 +926,283 @@
     </div>
   </section>
 
-  <!-- Indicadores KPI -->
+  <!-- 6 Scorecards -->
   <section class="kpi-grid">
     <div class="kpi-card">
-      <div class="kpi-label">Muestra Analizada</div>
+      <div class="kpi-label">Total Terrenos (N)</div>
       <div class="kpi-val" id="kpiCount">0</div>
       <div class="kpi-meta" id="kpiParishLabel">Cantón Cuenca</div>
     </div>
     <div class="kpi-card gold">
       <div class="kpi-label">Precio Ponderado / m²</div>
       <div class="kpi-val" id="kpiWeightedM2">$0.00</div>
-      <div class="kpi-meta">Mediana: <strong id="kpiMedianM2">$0.00 / m²</strong></div>
+      <div class="kpi-meta">Mediana: <strong id="kpiMedianM2">$0.00</strong></div>
+    </div>
+    <div class="kpi-card dark">
+      <div class="kpi-label">Valor Total Mercado</div>
+      <div class="kpi-val" id="kpiTotalVal">$0</div>
+      <div class="kpi-meta">Prom. lote: <strong id="kpiAvgPrice">$0</strong></div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Valor Promedio por Lote</div>
-      <div class="kpi-val" id="kpiAvgPrice">$0</div>
-      <div class="kpi-meta">Mediana: <strong id="kpiMedianPrice">$0</strong></div>
+      <div class="kpi-label">Superficie Total (m²)</div>
+      <div class="kpi-val" id="kpiTotalArea">0</div>
+      <div class="kpi-meta">Prom. lote: <strong id="kpiAvgArea">0 m²</strong></div>
     </div>
     <div class="kpi-card gold">
-      <div class="kpi-label">Superficie Promedio</div>
-      <div class="kpi-val" id="kpiAvgArea">0 m²</div>
-      <div class="kpi-meta">Total: <strong id="kpiTotalArea">0 m²</strong></div>
+      <div class="kpi-label">Mediana por Lote</div>
+      <div class="kpi-val" id="kpiMedianPrice">$0</div>
+      <div class="kpi-meta">Área med.: <strong id="kpiMedianArea">0 m²</strong></div>
     </div>
-    <div class="kpi-card">
+    <div class="kpi-card dark">
       <div class="kpi-label">Rango Unitario / m²</div>
       <div class="kpi-val" id="kpiMinM2">$0.00</div>
-      <div class="kpi-meta">Máximo: <strong id="kpiMaxM2">$0.00 / m²</strong></div>
+      <div class="kpi-meta">Máximo: <strong id="kpiMaxM2">$0.00</strong></div>
     </div>
   </section>
 
-  <!-- Mapa y Gráficos -->
-  <section class="dashboard-grid">
+  <!-- Recuadro Interactivo de Decisión Estadística -->
+  <section class="advisor-card">
+    <div class="advisor-top">
+      <div class="advisor-prompt">
+        <h3>Asistente de Decisión Inmobiliaria</h3>
+        <p>Evaluación multicriterio automatizada según costo/m², superficie, infraestructura y mediana parroquial</p>
+      </div>
+      <button class="btn-advisor" id="btnToggleAdvisor" onclick="toggleAdvisor()">
+        <span>¿Cuál es el mejor terreno para comprar?</span>
+      </button>
+    </div>
+    <div class="advisor-result" id="advisorResultBox"></div>
+  </section>
+
+  <!-- Fila 1: Mapa con Límites Administrativos Reales + Matriz Estadística por Parroquia -->
+  <section class="top-grid">
     <div class="card">
       <div class="card-header">
-        <h2>Mapa Georreferenciado por Parroquia — Cuenca</h2>
+        <div>
+          <h2>Mapa Georreferenciado por Parroquia</h2>
+          <div class="card-subtitle">Contorno oficial de cada parroquia • Haz clic para filtrar estadísticos</div>
+        </div>
         <span class="status-tag" id="mapBadge">Vista General</span>
       </div>
       <div id="map"></div>
       <div class="parish-selector-bar" id="parishChips"></div>
     </div>
 
-    <div class="charts-col">
-      <div class="card">
-        <div class="card-header">
-          <h2>Mediana de Valor por m² según Parroquia (USD)</h2>
-          <span class="status-tag">Comparativa Territorial</span>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>Matriz Estadística Comparativa por Parroquia</h2>
+          <div class="card-subtitle">Haz clic en una fila para aislar la parroquia • Ordenada de menor a mayor $/m²</div>
         </div>
-        <div class="chart-container">
-          <canvas id="chartParroquias"></canvas>
-        </div>
+        <span class="status-tag gold">Resumen BI</span>
       </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h2>Distribución por Topografía y Clasificación</h2>
-          <span class="status-tag">Estructura de Oferta</span>
-        </div>
-        <div class="chart-container">
-          <canvas id="chartCaracteristicas"></canvas>
-        </div>
+      <div class="summary-table-wrap">
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>Parroquia</th>
+              <th>Predios</th>
+              <th>Part. %</th>
+              <th>Metraje Total</th>
+              <th>Lote Prom.</th>
+              <th>Valor Total</th>
+              <th>Precio / m²</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody"></tbody>
+          <tfoot id="summaryTableFoot"></tfoot>
+        </table>
+      </div>
+      <div class="table-footnote" id="summaryTableFootNote">
+        <span>* Precio / m² calculado como promedio ponderado (Valor Total ÷ Metraje Total).</span>
+        <span id="cheapestParishBadge">Parroquia más económica: —</span>
       </div>
     </div>
   </section>
 
-  <!-- Tabla de Registros -->
-  <section class="card">
-    <div class="card-header">
-      <h2>Registro Detallado de Propiedades</h2>
-      <span class="status-tag" id="tableCountBadge">0 predios</span>
+  <!-- Fila 2: Regresión Lineal (Theta_0 y Theta_1) + Superficie de la Función de Costo J(theta_0, theta_1) -->
+  <section class="charts-grid-2x2">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>Regresión Lineal (ŷ = θ₀ + θ₁x): Superficie vs. Valor</h2>
+          <div class="card-subtitle">Estimación por Mínimos Cuadrados Ordinarios (Intercepto θ₀ y Pendiente θ₁)</div>
+        </div>
+        <span class="status-tag">Modelo MCO · θ₀ y θ₁</span>
+      </div>
+      <div class="chart-box-lg">
+        <canvas id="chartRegresionTheta"></canvas>
+      </div>
+      <div class="theta-badges" id="thetaStatsBar">
+        <span class="theta-pill">θ₀ (Intercepto): <strong>$0</strong></span>
+        <span class="theta-pill">θ₁ (Pendiente): <strong>$0/m²</strong></span>
+        <span class="theta-pill">Correlación (r): <strong>0.00</strong></span>
+        <span class="theta-pill">R²: <strong>0.00%</strong></span>
+      </div>
     </div>
-    <div class="table-scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Parroquia</th>
-            <th>Zona</th>
-            <th>Superficie (m²)</th>
-            <th>Valor Total</th>
-            <th>Valor / m²</th>
-            <th>Topografía</th>
-            <th>Alcantarillado</th>
-            <th>Serv. Básicos</th>
-            <th>Ficha</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody"></tbody>
-      </table>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>Función de costo J(θ₀, θ₁) (como el Error Cuadrático Medio o MSE)</h2>
+          <div class="card-subtitle">Relación entre Valor Base (Intercepto), Precio Marginal ($/m²) y Error Cuadrático Medio</div>
+        </div>
+        <span class="status-tag gold">Optimización MCO 3D</span>
+      </div>
+      <div class="chart-box-3d" id="chart3DPlot"></div>
+    </div>
+  </section>
+
+  <!-- Fila 3: Gráficos BI (Combinado, Pastel, Histograma, Dispersión Log) -->
+  <section class="charts-grid-2x2">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>Relación Inversa: Precio Ponderado/m² vs. Lote Promedio</h2>
+          <div class="card-subtitle">Comparativa territorial de valor unitario ($) y extensión media (m²)</div>
+        </div>
+        <span class="status-tag">Barras + Línea</span>
+      </div>
+      <div class="chart-box-lg">
+        <canvas id="chartComboParroquias"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>Participación de Oferta de Terrenos por Parroquia (%)</h2>
+          <div class="card-subtitle">Distribución porcentual del total de predios analizados</div>
+        </div>
+        <span class="status-tag gold">Gráfico de Pastel</span>
+      </div>
+      <div class="chart-box-lg">
+        <canvas id="chartPastelParroquias"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>Histograma de Frecuencias — Valor por m² (USD)</h2>
+          <div class="card-subtitle">Concentración de predios según rangos de costo unitario</div>
+        </div>
+        <span class="status-tag">Histograma</span>
+      </div>
+      <div class="chart-box-lg">
+        <canvas id="chartHistograma"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>Diagrama de Dispersión Logarítmico: Urbano vs. Rural</h2>
+          <div class="card-subtitle">Segmentación de mercado según clasificación de suelo</div>
+        </div>
+        <span class="status-tag gold">Dispersión Log</span>
+      </div>
+      <div class="chart-box-lg">
+        <canvas id="chartDispersion"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fila 4: Características + Tabla Detallada -->
+  <section class="bottom-grid">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>Infraestructura y Topografía</h2>
+          <div class="card-subtitle">Proporción Sí / No en la muestra filtrada</div>
+        </div>
+        <span class="status-tag">Características</span>
+      </div>
+      <div class="infra-body">
+        <div class="infra-chart-wrap">
+          <canvas id="chartCaracteristicas"></canvas>
+        </div>
+        <div class="infra-summary-list" id="infraSummaryList"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>Registro Detallado de Propiedades</h2>
+          <div class="card-subtitle">Consulta la ficha técnica individual de cada predio</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.6rem;">
+          <input type="text" id="searchInput" class="search-input" placeholder="Buscar por ID o parroquia..." />
+          <span class="status-tag" id="tableCountBadge">0 predios</span>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="detail-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Parroquia</th>
+              <th>Zona</th>
+              <th>Superficie</th>
+              <th>Valor Total</th>
+              <th>Valor / m²</th>
+              <th>Topografía</th>
+              <th>Alcant.</th>
+              <th>Serv.</th>
+              <th>Ficha</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
     </div>
   </section>
 </div>
 
+<!-- Modal Ficha Técnica -->
+<div class="modal-backdrop" id="fichaModal" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalTitle">Ficha Técnica del Predio #0</h3>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
 <footer>
-  Observatorio Inmobiliario de Cuenca • Análisis Estadístico Territorial • Base de Datos TERRENOSFINAL4
+  Observatorio Inmobiliario de Cuenca • Panel de Inteligencia Estadística Territorial • Base TERRENOSFINAL4
 </footer>
 
 <script>
-  const PARISH_COORDS = {
-    "El Batan":     { lat: -2.9065, lng: -79.0240, radius: 1100, desc: "Sector urbano consolidado de alta plusvalía" },
-    "San Joaquin":  { lat: -2.8910, lng: -79.0620, radius: 2100, desc: "Zona residencial y agrícola al oeste" },
-    "Ricaurte":     { lat: -2.8580, lng: -78.9600, radius: 2300, desc: "Parroquia de expansión residencial al noreste" },
-    "Turi":         { lat: -2.9295, lng: -79.0070, radius: 1800, desc: "Mirador turístico y zona residencial sur" },
-    "El Valle":     { lat: -2.9420, lng: -78.9650, radius: 2400, desc: "Parroquia suburbana y rural al sureste" },
-    "Tarqui":       { lat: -3.0150, lng: -79.0450, radius: 3600, desc: "Amplias extensiones rurales al sur del cantón" },
-    "Santa Isabel": { lat: -3.2740, lng: -79.3160, radius: 4000, desc: "Corredor sur / Valle de Yunguilla" }
+  const PARISH_META = {
+    "El Batan":     { center: [-2.9065, -79.0240], query: "El Batan, Cuenca, Azuay, Ecuador", desc: "Sector urbano consolidado de alta plusvalía" },
+    "San Joaquin":  { center: [-2.8910, -79.0620], query: "San Joaquin, Cuenca, Azuay, Ecuador", desc: "Zona residencial y agrícola al oeste" },
+    "Ricaurte":     { center: [-2.8580, -78.9600], query: "Ricaurte, Cuenca, Azuay, Ecuador", desc: "Parroquia de expansión residencial al noreste" },
+    "Turi":         { center: [-2.9295, -79.0070], query: "Turi, Cuenca, Azuay, Ecuador", desc: "Mirador turístico y zona residencial sur" },
+    "El Valle":     { center: [-2.9420, -78.9650], query: "El Valle, Cuenca, Azuay, Ecuador", desc: "Parroquia suburbana y rural al sureste" },
+    "Tarqui":       { center: [-3.0150, -79.0450], query: "Tarqui, Cuenca, Azuay, Ecuador", desc: "Amplias extensiones rurales al sur del cantón" },
+    "Santa Isabel": { center: [-3.2740, -79.3160], query: "Santa Isabel, Azuay, Ecuador", desc: "Corredor sur / Valle de Yunguilla" }
   };
 
+  const parishGeoCache = {};
+
+  const PALETTE_CUENCA = [
+    '#B80C28',
+    '#F2B705',
+    '#0F172A',
+    '#E11D48',
+    '#D97706',
+    '#475569',
+    '#991B1B'
+  ];
+
   let rawData = [];
+  let currentFilteredData = [];
+  let advisorOpen = false;
   let map, layersGroup;
-  let chartParroquias = null;
-  let chartCaracteristicas = null;
+  let charts = {};
 
   function normalizeParish(name) {
     if (!name) return "Sin Parroquia";
@@ -569,7 +1233,6 @@
     return String(val || "").trim().toLowerCase().startsWith("u") ? "Urbano" : "Rural";
   }
 
-  // Mapa OpenStreetMap estándar (100% gratuito, sin API Key)
   function initMap() {
     map = L.map('map').setView([-2.92, -79.01], 12);
 
@@ -579,6 +1242,31 @@
     }).addTo(map);
 
     layersGroup = L.layerGroup().addTo(map);
+  }
+
+  async function loadRealParishBoundaries() {
+    const entries = Object.entries(PARISH_META);
+    await Promise.all(entries.map(async ([parish, info]) => {
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(info.query)}&format=geojson&polygon_geojson=1&limit=3`;
+        const res = await fetch(url, { headers: { 'Accept-Language': 'es' } });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.features && data.features.length) {
+          const polyFeature = data.features.find(f =>
+            f.geometry && (f.geometry.type === 'Polygon' || f.geometry.type === 'MultiPolygon')
+          );
+          if (polyFeature) {
+            parishGeoCache[parish] = polyFeature;
+          }
+        }
+      } catch (e) {
+        console.warn(`No se pudo cargar límite externo para ${parish}:`, e);
+      }
+    }));
+
+    const currentParish = document.getElementById('fParroquia').value || 'TODAS';
+    renderMapLayers(currentParish);
   }
 
   function processWorkbook(arrayBuffer) {
@@ -604,7 +1292,7 @@
       }
 
       return {
-        id: getCol("ID") || (idx + 1),
+        id: Number(getCol("ID")) || (idx + 1),
         metraje,
         valor,
         zona: cleanZona(getCol("Rural")),
@@ -619,6 +1307,7 @@
 
     populateParishControls();
     updateDashboard();
+    loadRealParishBoundaries();
   }
 
   async function autoLoadExcel() {
@@ -628,7 +1317,7 @@
       const buffer = await response.arrayBuffer();
       processWorkbook(buffer);
     } catch (err) {
-      console.error("Asegúrate de abrir el proyecto con Live Server o desde GitHub Pages con TERRENOSFINAL4.xlsx en la raíz.", err);
+      console.error("Error cargando TERRENOSFINAL4.xlsx:", err);
     }
   }
 
@@ -658,12 +1347,15 @@
     document.getElementById('fTopografia').value = 'TODAS';
     document.getElementById('fAlcantarillado').value = 'TODAS';
     document.getElementById('fServicios').value = 'TODAS';
+    document.getElementById('searchInput').value = '';
     updateDashboard();
   }
 
   ['fParroquia', 'fZona', 'fTopografia', 'fAlcantarillado', 'fServicios'].forEach(id => {
     document.getElementById(id).addEventListener('change', updateDashboard);
   });
+
+  document.getElementById('searchInput').addEventListener('input', updateDashboard);
 
   function median(arr) {
     if (!arr.length) return 0;
@@ -672,19 +1364,118 @@
     return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
   }
 
+  function computeLinearRegression(points) {
+    const n = points.length;
+    if (n < 2) return { theta0: 0, theta1: 0, r: 0, r2: 0, minX: 0, maxX: 0 };
+
+    let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0, sumY2 = 0;
+    let minX = Infinity, maxX = -Infinity;
+
+    points.forEach(p => {
+      sumX += p.x;
+      sumY += p.y;
+      sumXY += p.x * p.y;
+      sumX2 += p.x * p.x;
+      sumY2 += p.y * p.y;
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+    });
+
+    const meanX = sumX / n;
+    const meanY = sumY / n;
+    const covXY = sumXY - n * meanX * meanY;
+    const varX = sumX2 - n * meanX * meanX;
+    const varY = sumY2 - n * meanY * meanY;
+
+    const theta1 = varX !== 0 ? covXY / varX : 0;
+    const theta0 = meanY - theta1 * meanX;
+    const denom = Math.sqrt(varX * varY);
+    const r = denom !== 0 ? covXY / denom : 0;
+    const r2 = r * r;
+
+    return { theta0, theta1, r, r2, minX, maxX };
+  }
+
+  function toggleAdvisor() {
+    advisorOpen = !advisorOpen;
+    const box = document.getElementById('advisorResultBox');
+    box.classList.toggle('open', advisorOpen);
+    if (advisorOpen) {
+      renderAdvisorRecommendation(currentFilteredData);
+    }
+  }
+
+  function renderAdvisorRecommendation(dataSet) {
+    const box = document.getElementById('advisorResultBox');
+    if (!dataSet || !dataSet.length) {
+      box.innerHTML = `<p style="font-size:0.84rem; color:#64748B;">No hay terrenos disponibles con los filtros actuales. Restablece los filtros para evaluar toda la base.</p>`;
+      return;
+    }
+
+    const idealPool = dataSet.filter(d =>
+      d.topografia === 'Plano' && d.alcantarillado === 'Si' && d.servicios === 'Si'
+    );
+    const candidatePool = idealPool.length ? idealPool : dataSet;
+    const sorted = [...candidatePool].sort((a, b) => a.valM2 - b.valM2 || b.metraje - a.metraje);
+    const best = sorted[0];
+
+    const twin = sorted.find(d => d.id !== best.id && d.parroquia === best.parroquia && d.metraje === best.metraje && d.valor === best.valor);
+
+    const urbanPool = dataSet.filter(d => d.zona === 'Urbano' && d.topografia === 'Plano' && d.alcantarillado === 'Si' && d.servicios === 'Si');
+    const bestUrban = [...urbanPool].sort((a, b) => a.valM2 - b.valM2)[0];
+
+    const globalMedM2 = median(dataSet.map(d => d.valM2));
+    const parishMedM2 = median(rawData.filter(d => d.parroquia === best.parroquia).map(d => d.valM2));
+    const avgPrice = dataSet.reduce((a, b) => a + b.valor, 0) / dataSet.length;
+    const savingsVsParish = parishMedM2 > 0 ? ((1 - best.valM2 / parishMedM2) * 100) : 0;
+    const savingsVsGlobal = globalMedM2 > 0 ? ((1 - best.valM2 / globalMedM2) * 100) : 0;
+
+    box.innerHTML = `
+      <div class="advisor-grid">
+        <div class="winner-box">
+          <span class="winner-badge">★ Mejor Opción Calidad / Precio · ${idealPool.length ? 'Infraestructura 100% Completa' : 'Muestra Filtrada'}</span>
+          <div class="winner-title">
+            Terreno ID #${best.id}${twin ? ` (equivalente al ID #${twin.id})` : ''} — Parroquia ${best.parroquia} (${best.zona})
+          </div>
+          <div class="winner-metrics">
+            <div class="w-stat"><span>Costo / m²</span><strong>$${best.valM2.toFixed(2)}</strong></div>
+            <div class="w-stat"><span>Precio Total</span><strong>$${best.valor.toLocaleString('en-US')}</strong></div>
+            <div class="w-stat"><span>Superficie</span><strong>${best.metraje.toLocaleString('en-US')} m²</strong></div>
+            <div class="w-stat"><span>Condición</span><strong style="color:#166534;">Plano · Sí/Sí</strong></div>
+          </div>
+          <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:0.5rem;">
+            <button class="ficha-btn" onclick="openFicha(${best.id})">Ver Ficha Técnica ID #${best.id}</button>
+            ${bestUrban && bestUrban.id !== best.id ? `<button class="ficha-btn" style="background:#FFFBEB; color:#B48200; border-color:#FDE68A;" onclick="openFicha(${bestUrban.id})">Alternativa Urbana: ID #${bestUrban.id} (${bestUrban.parroquia} · $${bestUrban.valM2.toFixed(2)}/m²)</button>` : ''}
+          </div>
+        </div>
+
+        <div class="winner-box" style="background:var(--slate-50);">
+          <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--slate-900); margin-bottom:0.5rem;">
+            ¿Por qué es este el mejor terreno según las estadísticas?
+          </div>
+          <ul class="reasons-list">
+            <li><strong>Máxima eficiencia por m²:</strong> Cuesta apenas <strong>$${best.valM2.toFixed(2)}/m²</strong>, lo que representa un ahorro del <strong>${savingsVsParish.toFixed(1)}%</strong> frente a la mediana de ${best.parroquia} ($${parishMedM2.toFixed(2)}/m²) y del <strong>${savingsVsGlobal.toFixed(1)}%</strong> frente a la mediana de la muestra ($${globalMedM2.toFixed(2)}/m²).</li>
+            <li><strong>Viabilidad técnica sin sobrecostos:</strong> Pertenece al grupo selecto de terrenos con <strong>topografía plana, alcantarillado y servicios básicos completos</strong>, evitando gastos adicionales de nivelación o acometidas.</li>
+            <li><strong>Alta relación superficie / inversión:</strong> Ofrece <strong>${best.metraje.toLocaleString('en-US')} m²</strong> por un desembolso total de <strong>$${best.valor.toLocaleString('en-US')}</strong> (muy por debajo del lote promedio del mercado de $${Math.round(avgPrice).toLocaleString('en-US')}), maximizando el potencial de desarrollo y plusvalía.</li>
+          </ul>
+        </div>
+      </div>
+    `;
+  }
+
   function updateDashboard() {
     const pFilter = document.getElementById('fParroquia').value;
     const zFilter = document.getElementById('fZona').value;
     const tFilter = document.getElementById('fTopografia').value;
     const aFilter = document.getElementById('fAlcantarillado').value;
     const sFilter = document.getElementById('fServicios').value;
+    const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
 
     document.querySelectorAll('.chip').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.parish === pFilter);
     });
 
-    const filtered = rawData.filter(d => {
-      if (pFilter !== 'TODAS' && d.parroquia !== pFilter) return false;
+    const contextFiltered = rawData.filter(d => {
       if (zFilter !== 'TODAS' && d.zona !== zFilter) return false;
       if (tFilter !== 'TODAS' && d.topografia !== tFilter) return false;
       if (aFilter !== 'TODAS' && d.alcantarillado !== aFilter) return false;
@@ -692,68 +1483,118 @@
       return true;
     });
 
+    const filtered = contextFiltered.filter(d => {
+      if (pFilter !== 'TODAS' && d.parroquia !== pFilter) return false;
+      if (searchQuery) {
+        const matchId = String(d.id).includes(searchQuery);
+        const matchParish = d.parroquia.toLowerCase().includes(searchQuery);
+        if (!matchId && !matchParish) return false;
+      }
+      return true;
+    });
+
+    currentFilteredData = filtered;
+
     const n = filtered.length;
     const sumValor = filtered.reduce((acc, d) => acc + d.valor, 0);
     const sumArea = filtered.reduce((acc, d) => acc + d.metraje, 0);
     const weightedM2 = sumArea > 0 ? sumValor / sumArea : 0;
     const m2Array = filtered.map(d => d.valM2);
     const valArray = filtered.map(d => d.valor);
+    const areaArray = filtered.map(d => d.metraje);
 
     document.getElementById('kpiCount').textContent = n;
     document.getElementById('kpiParishLabel').textContent = pFilter === 'TODAS' ? 'Cantón Cuenca (7 parroquias)' : `Parroquia ${pFilter}`;
     document.getElementById('kpiWeightedM2').textContent = `$${weightedM2.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    document.getElementById('kpiMedianM2').textContent = `$${median(m2Array).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / m²`;
+    document.getElementById('kpiMedianM2').textContent = `$${median(m2Array).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    document.getElementById('kpiTotalVal').textContent = `$${(sumValor / 1e6 >= 1 ? (sumValor / 1e6).toFixed(2) + 'M' : sumValor.toLocaleString('en-US', { maximumFractionDigits: 0 }))}`;
     document.getElementById('kpiAvgPrice').textContent = `$${(n ? sumValor / n : 0).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
-    document.getElementById('kpiMedianPrice').textContent = `$${median(valArray).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+    document.getElementById('kpiTotalArea').textContent = `${sumArea.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
     document.getElementById('kpiAvgArea').textContent = `${(n ? sumArea / n : 0).toLocaleString('en-US', { maximumFractionDigits: 0 })} m²`;
-    document.getElementById('kpiTotalArea').textContent = `${sumArea.toLocaleString('en-US', { maximumFractionDigits: 0 })} m²`;
+    document.getElementById('kpiMedianPrice').textContent = `$${median(valArray).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+    document.getElementById('kpiMedianArea').textContent = `${median(areaArray).toLocaleString('en-US', { maximumFractionDigits: 0 })} m²`;
     document.getElementById('kpiMinM2').textContent = n ? `$${Math.min(...m2Array).toFixed(2)}` : '$0.00';
-    document.getElementById('kpiMaxM2').textContent = n ? `$${Math.max(...m2Array).toFixed(2)} / m²` : '$0.00';
+    document.getElementById('kpiMaxM2').textContent = n ? `$${Math.max(...m2Array).toFixed(2)}/m²` : '$0.00';
+
+    if (advisorOpen) {
+      renderAdvisorRecommendation(filtered);
+    }
 
     renderMapLayers(pFilter);
-    renderCharts(filtered, pFilter);
+    renderSummaryTable(contextFiltered, pFilter);
+    const reg = renderThetaRegression(filtered);
+    renderCostFunctionSurface3D(filtered, reg);
+    renderCharts(contextFiltered, filtered, pFilter);
     renderTable(filtered);
   }
 
   function renderMapLayers(selectedParish) {
     layersGroup.clearLayers();
-    const bounds = [];
+    const allBounds = L.latLngBounds();
 
-    Object.entries(PARISH_COORDS).forEach(([parish, info]) => {
+    Object.entries(PARISH_META).forEach(([parish, info]) => {
       const subset = rawData.filter(d => d.parroquia === parish);
       if (!subset.length) return;
 
       const isSelected = selectedParish === parish;
-      const medM2 = median(subset.map(d => d.valM2));
-      const avgArea = subset.reduce((a, b) => a + b.metraje, 0) / subset.length;
+      const sumV = subset.reduce((a, b) => a + b.valor, 0);
+      const sumA = subset.reduce((a, b) => a + b.metraje, 0);
+      const pondM2 = sumA > 0 ? sumV / sumA : 0;
+      const avgArea = sumA / subset.length;
 
-      const circle = L.circle([info.lat, info.lng], {
-        radius: info.radius,
-        color: isSelected ? '#88071C' : '#B80C28',
-        weight: isSelected ? 3 : 2,
-        fillColor: isSelected ? '#F2B705' : '#B80C28',
-        fillOpacity: isSelected ? 0.45 : 0.22
-      }).addTo(layersGroup);
-
-      circle.bindPopup(`
+      const popupHtml = `
         <div style="font-family: 'Inter', sans-serif; min-width: 195px;">
-          <strong style="color:#88071C; font-size:13px;">${parish}</strong><br/>
+          <strong style="color:#88071C; font-size:13px;">Parroquia ${parish}</strong><br/>
           <span style="font-size:11px; color:#64748B;">${info.desc}</span>
           <hr style="margin:6px 0; border:none; border-top:1px solid #E2E8F0;"/>
           <div style="font-size:12px; line-height:1.55;">
             • Predios: <b>${subset.length}</b><br/>
-            • Mediana / m²: <b style="color:#B80C28;">$${medM2.toFixed(2)}</b><br/>
-            • Área promedio: <b>${avgArea.toFixed(0)} m²</b>
+            • Precio Pond. / m²: <b style="color:#B80C28;">$${pondM2.toFixed(2)}</b><br/>
+            • Lote promedio: <b>${avgArea.toFixed(0)} m²</b>
           </div>
         </div>
-      `);
+      `;
 
-      circle.on('click', () => selectParish(isSelected ? 'TODAS' : parish));
+      const geoFeature = parishGeoCache[parish];
+      let labelPos = info.center;
+
+      if (geoFeature) {
+        const geoLayer = L.geoJSON(geoFeature, {
+          style: {
+            color: isSelected ? '#88071C' : '#B80C28',
+            weight: isSelected ? 3.5 : 2,
+            fillColor: isSelected ? '#F2B705' : '#B80C28',
+            fillOpacity: isSelected ? 0.45 : 0.16
+          }
+        }).addTo(layersGroup);
+
+        geoLayer.bindPopup(popupHtml);
+        geoLayer.on('mouseover', function () {
+          if (!isSelected) this.setStyle({ fillOpacity: 0.32, weight: 3 });
+        });
+        geoLayer.on('mouseout', function () {
+          if (!isSelected) this.setStyle({ fillOpacity: 0.16, weight: 2 });
+        });
+        geoLayer.on('click', () => selectParish(isSelected ? 'TODAS' : parish));
+
+        const layerBounds = geoLayer.getBounds();
+        if (layerBounds.isValid()) {
+          allBounds.extend(layerBounds);
+          if (isSelected) {
+            map.flyToBounds(layerBounds, { padding: [30, 30], maxZoom: 13, duration: 0.65 });
+          }
+        }
+      } else {
+        allBounds.extend(info.center);
+        if (isSelected) {
+          map.flyTo(info.center, 13, { duration: 0.65 });
+        }
+      }
 
       const labelIcon = L.divIcon({
         className: 'custom-parish-pin',
-        iconSize: [140, 26],
-        iconAnchor: [70, 13],
+        iconSize: [148, 26],
+        iconAnchor: [74, 13],
         html: `<div style="
           background:${isSelected ? '#B80C28' : '#FFFFFF'};
           color:${isSelected ? '#FFFFFF' : '#0F172A'};
@@ -766,85 +1607,564 @@
           white-space:nowrap;
           box-shadow:0 2px 6px rgba(15,23,42,0.22);
           cursor:pointer;
-        ">${parish} · $${medM2.toFixed(0)}/m²</div>`
+        ">${parish} · $${pondM2.toFixed(0)}/m²</div>`
       });
 
-      const marker = L.marker([info.lat, info.lng], { icon: labelIcon }).addTo(layersGroup);
+      const marker = L.marker(labelPos, { icon: labelIcon }).addTo(layersGroup);
+      marker.bindPopup(popupHtml);
       marker.on('click', () => selectParish(isSelected ? 'TODAS' : parish));
-
-      if (isSelected) {
-        map.flyTo([info.lat, info.lng], 13, { duration: 0.65 });
-      }
-      bounds.push([info.lat, info.lng]);
     });
 
-    if (selectedParish === 'TODAS' && bounds.length) {
-      map.fitBounds(bounds, { padding: [40, 40] });
+    if (selectedParish === 'TODAS' && allBounds.isValid()) {
+      map.fitBounds(allBounds, { padding: [25, 25] });
       document.getElementById('mapBadge').textContent = 'Vista General';
     } else if (selectedParish !== 'TODAS') {
       document.getElementById('mapBadge').textContent = selectedParish;
     }
   }
 
-  function renderCharts(filtered, selectedParish) {
-    const parroquias = Object.keys(PARISH_COORDS);
-    const medians = parroquias.map(p => {
-      const items = rawData.filter(d => d.parroquia === p).map(d => d.valM2);
-      return Number(median(items).toFixed(2));
-    });
+  function renderSummaryTable(contextData, selectedParish) {
+    const tbody = document.getElementById('summaryTableBody');
+    const tfoot = document.getElementById('summaryTableFoot');
+    const totalN = contextData.length || 1;
 
-    const bgColors = parroquias.map(p =>
-      p === selectedParish ? '#F2B705' : '#B80C28'
-    );
+    const rows = Object.keys(PARISH_META).map(parish => {
+      const sub = contextData.filter(d => d.parroquia === parish);
+      const count = sub.length;
+      const sumArea = sub.reduce((a, b) => a + b.metraje, 0);
+      const sumVal = sub.reduce((a, b) => a + b.valor, 0);
+      const avgArea = count ? sumArea / count : 0;
+      const pondM2 = sumArea > 0 ? sumVal / sumArea : 0;
+      return { parish, count, pct: (count / totalN) * 100, sumArea, avgArea, sumVal, pondM2 };
+    }).sort((a, b) => a.pondM2 - b.pondM2);
 
-    if (chartParroquias) chartParroquias.destroy();
-    chartParroquias = new Chart(document.getElementById('chartParroquias'), {
-      type: 'bar',
+    tbody.innerHTML = rows.map(r => `
+      <tr class="${selectedParish === r.parish ? 'selected-row' : ''}" onclick="selectParish('${selectedParish === r.parish ? 'TODAS' : r.parish}')">
+        <td><strong>${r.parish}</strong></td>
+        <td>${r.count}</td>
+        <td>${r.pct.toFixed(1)}%</td>
+        <td>${r.sumArea.toLocaleString('en-US', { maximumFractionDigits: 0 })} m²</td>
+        <td>${r.avgArea.toLocaleString('en-US', { maximumFractionDigits: 0 })} m²</td>
+        <td>$${r.sumVal.toLocaleString('en-US', { maximumFractionDigits: 0 })}</td>
+        <td><strong style="color:#B80C28;">$${r.pondM2.toFixed(2)}</strong></td>
+      </tr>
+    `).join('');
+
+    const totArea = contextData.reduce((a, b) => a + b.metraje, 0);
+    const totVal = contextData.reduce((a, b) => a + b.valor, 0);
+    const totAvgArea = contextData.length ? totArea / contextData.length : 0;
+    const totPondM2 = totArea > 0 ? totVal / totArea : 0;
+
+    tfoot.innerHTML = `
+      <tr>
+        <td>Total General</td>
+        <td>${contextData.length}</td>
+        <td>100.0%</td>
+        <td>${totArea.toLocaleString('en-US', { maximumFractionDigits: 0 })} m²</td>
+        <td>${totAvgArea.toLocaleString('en-US', { maximumFractionDigits: 0 })} m²</td>
+        <td>$${totVal.toLocaleString('en-US', { maximumFractionDigits: 0 })}</td>
+        <td style="color:#B80C28;">$${totPondM2.toFixed(2)}</td>
+      </tr>
+    `;
+
+    const validRows = rows.filter(r => r.count > 0);
+    const cheapest = validRows[0];
+    document.getElementById('cheapestParishBadge').innerHTML = cheapest
+      ? `Suelo más económico: <strong style="color:#B80C28;">${cheapest.parish} ($${cheapest.pondM2.toFixed(2)}/m²)</strong>`
+      : 'Suelo más económico: —';
+  }
+
+  function destroyChart(key) {
+    if (charts[key]) charts[key].destroy();
+  }
+
+  function renderThetaRegression(filteredData) {
+    const pts = filteredData.map(d => ({ x: d.metraje, y: d.valor, id: d.id, parish: d.parroquia }));
+    const reg = computeLinearRegression(pts);
+
+    document.getElementById('thetaStatsBar').innerHTML = `
+      <span class="theta-pill">θ₀ (Intercepto): <strong>$${reg.theta0.toLocaleString('en-US', { maximumFractionDigits: 2 })}</strong></span>
+      <span class="theta-pill">θ₁ (Pendiente): <strong>$${reg.theta1.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/m²</strong></span>
+      <span class="theta-pill">Correlación (r): <strong>${reg.r.toFixed(3)}</strong></span>
+      <span class="theta-pill">R²: <strong>${(reg.r2 * 100).toFixed(2)}%</strong></span>
+    `;
+
+    const linePts = pts.length >= 2 ? [
+      { x: reg.minX, y: Math.max(0, reg.theta0 + reg.theta1 * reg.minX) },
+      { x: reg.maxX, y: Math.max(0, reg.theta0 + reg.theta1 * reg.maxX) }
+    ] : [];
+
+    destroyChart('theta');
+    charts.theta = new Chart(document.getElementById('chartRegresionTheta'), {
       data: {
-        labels: parroquias,
-        datasets: [{
-          label: 'Mediana Valor / m² ($)',
-          data: medians,
-          backgroundColor: bgColors,
-          borderRadius: 6
-        }]
+        datasets: [
+          {
+            type: 'scatter',
+            label: 'Observaciones (x = Metraje, y = Valor)',
+            data: pts,
+            backgroundColor: 'rgba(184, 12, 40, 0.72)',
+            pointRadius: 4.5
+          },
+          {
+            type: 'line',
+            label: `Recta MCO: ŷ = ${reg.theta0.toFixed(0)} + ${reg.theta1.toFixed(2)}x`,
+            data: linePts,
+            borderColor: '#F2B705',
+            backgroundColor: '#0F172A',
+            borderWidth: 3,
+            pointRadius: 5,
+            fill: false
+          }
+        ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
+        plugins: {
+          legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11, weight: '600' } } },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                const p = ctx.raw;
+                if (p.id) return ` Predio #${p.id} (${p.parish}): ${p.x.toLocaleString()} m² → $${p.y.toLocaleString()}`;
+                return ` Estimado ŷ: $${p.y.toLocaleString('en-US', { maximumFractionDigits: 0 })} para ${p.x.toLocaleString()} m²`;
+              }
+            }
+          }
+        },
         scales: {
-          y: { beginAtZero: true, grid: { color: '#F1F5F9' } },
+          x: {
+            type: 'linear',
+            title: { display: true, text: 'Superficie x (m²)', font: { size: 10, weight: '700' } },
+            grid: { color: '#F1F5F9' }
+          },
+          y: {
+            beginAtZero: true,
+            title: { display: true, text: 'Valor Total y (USD)', font: { size: 10, weight: '700' } },
+            grid: { color: '#F1F5F9' }
+          }
+        }
+      }
+    });
+
+    return reg;
+  }
+
+  // Superficie de la Función de Costo Original con los nombres reales de cada variable
+  function renderCostFunctionSurface3D(filteredData, reg) {
+    const n = filteredData.length;
+    if (n < 2) {
+      Plotly.purge('chart3DPlot');
+      return;
+    }
+
+    const meanX = filteredData.reduce((a, b) => a + b.metraje, 0) / n;
+    const stdX  = Math.sqrt(filteredData.reduce((a, b) => a + Math.pow(b.metraje - meanX, 2), 0) / n) || 1;
+    const meanY = filteredData.reduce((a, b) => a + b.valor, 0) / n;
+    const stdY  = Math.sqrt(filteredData.reduce((a, b) => a + Math.pow(b.valor - meanY, 2), 0) / n) || 1;
+
+    const normPts = filteredData.map(d => ({
+      x: (d.metraje - meanX) / stdX,
+      y: (d.valor - meanY) / stdY
+    }));
+
+    const t0Opt = 0;
+    const t1Opt = reg.r;
+
+    const span = 2.5;
+    const gridN = 45;
+    const t0Axis = [];
+    const t1Axis = [];
+
+    for (let i = 0; i < gridN; i++) {
+      const offset = -span + (2 * span * i) / (gridN - 1);
+      t0Axis.push(Number((t0Opt + offset).toFixed(3)));
+      t1Axis.push(Number((t1Opt + offset).toFixed(3)));
+    }
+
+    const computeCost = (t0, t1) => {
+      let sumSq = 0;
+      for (let i = 0; i < n; i++) {
+        const err = (t0 + t1 * normPts[i].x) - normPts[i].y;
+        sumSq += err * err;
+      }
+      return sumSq / (2 * n);
+    };
+
+    const jMin = computeCost(t0Opt, t1Opt);
+    const zSurface = t1Axis.map(t1 =>
+      t0Axis.map(t0 => Number(computeCost(t0, t1).toFixed(4)))
+    );
+
+    const cuencaColorscale = [
+      [0.0,  '#0F172A'],
+      [0.25, '#88071C'],
+      [0.55, '#B80C28'],
+      [0.82, '#F2B705'],
+      [1.0,  '#FEF08A']
+    ];
+
+    const surfaceTrace = {
+      type: 'surface',
+      x: t0Axis,
+      y: t1Axis,
+      z: zSurface,
+      colorscale: cuencaColorscale,
+      opacity: 0.90,
+      colorbar: {
+        title: { text: 'Error Cuadrático', side: 'right', font: { size: 11, family: 'Inter', color: '#0F172A' } },
+        thickness: 14,
+        len: 0.78
+      },
+      contours: {
+        x: { show: false },
+        y: { show: false },
+        z: {
+          show: true,
+          usecolormap: true,
+          project: { z: true }
+        }
+      },
+      hovertemplate:
+        'Valor Base (θ₀): %{x:.2f}<br>' +
+        'Precio Marginal (θ₁): %{y:.2f}<br>' +
+        'Error Cuadrático Medio: %{z:.4f}<extra></extra>'
+    };
+
+    const minPointTrace = {
+      type: 'scatter3d',
+      mode: 'markers+text',
+      x: [t0Opt],
+      y: [t1Opt],
+      z: [jMin],
+      marker: {
+        size: 6.5,
+        color: '#0F172A',
+        line: { color: '#F2B705', width: 2 }
+      },
+      text: [`Mínimo Global (Base=$${Math.round(reg.theta0).toLocaleString()}, Marginal=$${reg.theta1.toFixed(1)}/m²)`],
+      textposition: 'top right',
+      textfont: {
+        size: 10,
+        color: '#B80C28',
+        family: 'Inter'
+      },
+      hovertemplate:
+        `<b>Mínimo Global — Error Cuadrático Medio</b><br>` +
+        `Valor Base (θ₀): $${reg.theta0.toLocaleString('en-US', { maximumFractionDigits: 2 })}<br>` +
+        `Precio Marginal por m² (θ₁): $${reg.theta1.toFixed(2)}/m²<br>` +
+        `Error mínimo: ${jMin.toFixed(4)}<extra></extra>`
+    };
+
+    const layout = {
+      margin: { l: 0, r: 10, b: 5, t: 10 },
+      paper_bgcolor: '#FFFFFF',
+      showlegend: false,
+      scene: {
+        xaxis: {
+          title: { text: 'Valor Base · θ₀ ($)', font: { size: 10, family: 'Inter', color: '#0F172A' } },
+          gridcolor: '#CBD5E1',
+          backgroundcolor: '#F8FAFC',
+          showbackground: true
+        },
+        yaxis: {
+          title: { text: 'Precio Marginal · θ₁ ($/m²)', font: { size: 10, family: 'Inter', color: '#0F172A' } },
+          gridcolor: '#CBD5E1',
+          backgroundcolor: '#F8FAFC',
+          showbackground: true
+        },
+        zaxis: {
+          title: { text: 'Error Cuadrático Medio', font: { size: 10, family: 'Inter', color: '#0F172A' } },
+          gridcolor: '#CBD5E1',
+          backgroundcolor: '#F8FAFC',
+          showbackground: true,
+          rangemode: 'tozero'
+        },
+        camera: {
+          eye: { x: 1.55, y: -1.55, z: 0.90 }
+        }
+      }
+    };
+
+    Plotly.newPlot('chart3DPlot', [surfaceTrace, minPointTrace], layout, {
+      responsive: true,
+      displaylogo: false
+    });
+  }
+
+  function renderCharts(contextData, filteredData, selectedParish) {
+    const parroquias = Object.keys(PARISH_META);
+
+    const statsByParish = parroquias.map(p => {
+      const sub = contextData.filter(d => d.parroquia === p);
+      const area = sub.reduce((a, b) => a + b.metraje, 0);
+      const val = sub.reduce((a, b) => a + b.valor, 0);
+      return {
+        parish: p,
+        pondM2: area > 0 ? Number((val / area).toFixed(2)) : 0,
+        avgArea: sub.length ? Math.round(area / sub.length) : 0,
+        count: sub.length
+      };
+    });
+
+    destroyChart('combo');
+    charts.combo = new Chart(document.getElementById('chartComboParroquias'), {
+      data: {
+        labels: statsByParish.map(s => s.parish),
+        datasets: [
+          {
+            type: 'bar',
+            label: 'Precio Ponderado / m² ($)',
+            data: statsByParish.map(s => s.pondM2),
+            backgroundColor: statsByParish.map(s => s.parish === selectedParish ? '#F2B705' : '#B80C28'),
+            borderRadius: 6,
+            yAxisID: 'y',
+            order: 2
+          },
+          {
+            type: 'line',
+            label: 'Superficie Promedio Lote (m²)',
+            data: statsByParish.map(s => s.avgArea),
+            borderColor: '#0F172A',
+            backgroundColor: '#F2B705',
+            borderWidth: 2.5,
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            tension: 0.25,
+            yAxisID: 'y1',
+            order: 1
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11, weight: '600' } } }
+        },
+        scales: {
+          y: {
+            type: 'linear',
+            position: 'left',
+            beginAtZero: true,
+            title: { display: true, text: 'USD / m²', font: { size: 10, weight: '700' } },
+            grid: { color: '#F1F5F9' }
+          },
+          y1: {
+            type: 'linear',
+            position: 'right',
+            beginAtZero: true,
+            title: { display: true, text: 'Área Prom. (m²)', font: { size: 10, weight: '700' } },
+            grid: { drawOnChartArea: false }
+          },
           x: { grid: { display: false } }
         }
       }
     });
 
-    const plano = filtered.filter(d => d.topografia === 'Plano').length;
-    const irregular = filtered.filter(d => d.topografia === 'Irregular').length;
-    const urbano = filtered.filter(d => d.zona === 'Urbano').length;
-    const rural = filtered.filter(d => d.zona === 'Rural').length;
-
-    if (chartCaracteristicas) chartCaracteristicas.destroy();
-    chartCaracteristicas = new Chart(document.getElementById('chartCaracteristicas'), {
-      type: 'bar',
+    destroyChart('pastel');
+    charts.pastel = new Chart(document.getElementById('chartPastelParroquias'), {
+      type: 'doughnut',
       data: {
-        labels: ['Plano', 'Irregular', 'Urbano', 'Rural'],
+        labels: statsByParish.map(s => `${s.parish} (${s.count})`),
         datasets: [{
-          label: 'Cantidad de Predios',
-          data: [plano, irregular, urbano, rural],
-          backgroundColor: ['#B80C28', '#F2B705', '#0F172A', '#94A3B8'],
-          borderRadius: 6
+          data: statsByParish.map(s => s.count),
+          backgroundColor: PALETTE_CUENCA,
+          borderColor: '#FFFFFF',
+          borderWidth: 2.5,
+          hoverOffset: 8
         }]
       },
       options: {
-        indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
+        cutout: '56%',
+        plugins: {
+          legend: {
+            position: 'right',
+            labels: { boxWidth: 12, padding: 12, font: { size: 11, weight: '600' } }
+          },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                const total = ctx.dataset.data.reduce((a, b) => a + b, 0) || 1;
+                const pct = ((ctx.raw / total) * 100).toFixed(1);
+                return ` ${ctx.label}: ${pct}%`;
+              }
+            }
+          }
+        }
+      }
+    });
+
+    const bins = [
+      { label: '$0 – $30', min: 0, max: 30, count: 0 },
+      { label: '$31 – $75', min: 30.01, max: 75, count: 0 },
+      { label: '$76 – $150', min: 75.01, max: 150, count: 0 },
+      { label: '$151 – $300', min: 150.01, max: 300, count: 0 },
+      { label: '> $300 / m²', min: 300.01, max: Infinity, count: 0 }
+    ];
+
+    filteredData.forEach(d => {
+      const b = bins.find(bin => d.valM2 >= bin.min && d.valM2 <= bin.max);
+      if (b) b.count++;
+    });
+
+    destroyChart('histograma');
+    charts.histograma = new Chart(document.getElementById('chartHistograma'), {
+      type: 'bar',
+      data: {
+        labels: bins.map(b => b.label),
+        datasets: [{
+          label: 'Frecuencia Absoluta (N° Predios)',
+          data: bins.map(b => b.count),
+          backgroundColor: '#F2B705',
+          borderColor: '#B80C28',
+          borderWidth: 1.5,
+          barPercentage: 0.96,
+          categoryPercentage: 0.96,
+          borderRadius: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                const pct = filteredData.length ? ((ctx.raw / filteredData.length) * 100).toFixed(1) : 0;
+                return ` ${ctx.raw} terrenos (${pct}%)`;
+              }
+            }
+          }
+        },
         scales: {
-          x: { beginAtZero: true, grid: { color: '#F1F5F9' } },
-          y: { grid: { display: false } }
+          y: {
+            beginAtZero: true,
+            title: { display: true, text: 'Frecuencia (Predios)', font: { size: 10, weight: '700' } },
+            grid: { color: '#F1F5F9' }
+          },
+          x: {
+            title: { display: true, text: 'Intervalos de Costo Unitario ($/m²)', font: { size: 10, weight: '700' } },
+            grid: { display: false }
+          }
+        }
+      }
+    });
+
+    const scatterUrbano = filteredData.filter(d => d.zona === 'Urbano').map(d => ({ x: d.metraje, y: d.valor, id: d.id, parish: d.parroquia }));
+    const scatterRural = filteredData.filter(d => d.zona === 'Rural').map(d => ({ x: d.metraje, y: d.valor, id: d.id, parish: d.parroquia }));
+
+    destroyChart('dispersion');
+    charts.dispersion = new Chart(document.getElementById('chartDispersion'), {
+      type: 'scatter',
+      data: {
+        datasets: [
+          {
+            label: 'Suelo Urbano',
+            data: scatterUrbano,
+            backgroundColor: 'rgba(184, 12, 40, 0.82)',
+            pointRadius: 5.5
+          },
+          {
+            label: 'Suelo Rural',
+            data: scatterRural,
+            backgroundColor: 'rgba(242, 183, 5, 0.88)',
+            borderColor: '#0F172A',
+            borderWidth: 1,
+            pointRadius: 5.5
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'top', labels: { boxWidth: 11, font: { size: 11, weight: '600' } } },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                const p = ctx.raw;
+                return ` Predio #${p.id} (${p.parish}): ${p.x.toLocaleString()} m² → $${p.y.toLocaleString()}`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            type: 'logarithmic',
+            title: { display: true, text: 'Superficie m² (Escala Log)', font: { size: 10, weight: '700' } },
+            grid: { color: '#F1F5F9' }
+          },
+          y: {
+            type: 'logarithmic',
+            title: { display: true, text: 'Valor Total USD (Escala Log)', font: { size: 10, weight: '700' } },
+            grid: { color: '#F1F5F9' }
+          }
+        }
+      }
+    });
+
+    const total = filteredData.length || 1;
+    const alcSi = filteredData.filter(d => d.alcantarillado === 'Si').length;
+    const alcNo = filteredData.length - alcSi;
+    const srvSi = filteredData.filter(d => d.servicios === 'Si').length;
+    const srvNo = filteredData.length - srvSi;
+    const topPlano = filteredData.filter(d => d.topografia === 'Plano').length;
+    const topIrr = filteredData.length - topPlano;
+    const ideales = filteredData.filter(d => d.alcantarillado === 'Si' && d.servicios === 'Si' && d.topografia === 'Plano').length;
+
+    document.getElementById('infraSummaryList').innerHTML = `
+      <div class="infra-row">
+        <span>Con Alcantarillado</span>
+        <strong>${alcSi} de ${filteredData.length} (${((alcSi / total) * 100).toFixed(1)}%)</strong>
+      </div>
+      <div class="infra-row">
+        <span>Servicios Básicos Completos</span>
+        <strong>${srvSi} de ${filteredData.length} (${((srvSi / total) * 100).toFixed(1)}%)</strong>
+      </div>
+      <div class="infra-row">
+        <span>Topografía Plana</span>
+        <strong>${topPlano} de ${filteredData.length} (${((topPlano / total) * 100).toFixed(1)}%)</strong>
+      </div>
+      <div class="infra-row" style="background:var(--cuenca-gold-soft); border-color:#FDE68A;">
+        <span>Cumplen las 3 condiciones óptimas</span>
+        <strong style="color:#B48200;">${ideales} terrenos (${((ideales / total) * 100).toFixed(1)}%)</strong>
+      </div>
+    `;
+
+    destroyChart('caract');
+    charts.caract = new Chart(document.getElementById('chartCaracteristicas'), {
+      type: 'bar',
+      data: {
+        labels: ['Alcantarillado', 'Serv. Básicos', 'Topografía Plana'],
+        datasets: [
+          {
+            label: 'Sí / Plano',
+            data: [alcSi, srvSi, topPlano],
+            backgroundColor: '#B80C28',
+            borderRadius: 5
+          },
+          {
+            label: 'No / Irregular',
+            data: [alcNo, srvNo, topIrr],
+            backgroundColor: '#F2B705',
+            borderRadius: 5
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'top', labels: { boxWidth: 11, font: { size: 11, weight: '600' } } }
+        },
+        scales: {
+          x: { stacked: true, grid: { display: false } },
+          y: { stacked: true, beginAtZero: true, grid: { color: '#F1F5F9' } }
         }
       }
     });
@@ -854,7 +2174,7 @@
     const tbody = document.getElementById('tableBody');
     document.getElementById('tableCountBadge').textContent = `${filtered.length} predios`;
 
-    tbody.innerHTML = filtered.slice(0, 100).map(d => `
+    tbody.innerHTML = filtered.map(d => `
       <tr>
         <td><strong>#${d.id}</strong></td>
         <td><strong>${d.parroquia}</strong></td>
@@ -865,9 +2185,50 @@
         <td>${d.topografia}</td>
         <td><span class="pill ${d.alcantarillado === 'Si' ? 'pill-si' : 'pill-no'}">${d.alcantarillado}</span></td>
         <td><span class="pill ${d.servicios === 'Si' ? 'pill-si' : 'pill-no'}">${d.servicios}</span></td>
-        <td>${d.url.startsWith('http') ? `<a class="ext-link" href="${d.url}" target="_blank">Ver ↗</a>` : '—'}</td>
+        <td><button class="ficha-btn" onclick="openFicha(${d.id})">Ficha</button></td>
       </tr>
     `).join('');
+  }
+
+  function openFicha(id) {
+    const item = rawData.find(d => d.id === id);
+    if (!item) return;
+
+    const parishItems = rawData.filter(d => d.parroquia === item.parroquia).map(d => d.valM2);
+    const parishMed = median(parishItems);
+    const diffPct = parishMed > 0 ? (((item.valM2 - parishMed) / parishMed) * 100) : 0;
+    const compText = diffPct <= 0
+      ? `Este terreno cuesta un <strong>${Math.abs(diffPct).toFixed(1)}% menos</strong> por m² que la mediana de ${item.parroquia} ($${parishMed.toFixed(2)}/m²).`
+      : `Este terreno cuesta un <strong>${diffPct.toFixed(1)}% más</strong> por m² que la mediana de ${item.parroquia} ($${parishMed.toFixed(2)}/m²).`;
+
+    const isHttp = item.url.startsWith('http');
+    const sourceHtml = isHttp
+      ? `<a class="portal-link" href="${item.url}" target="_blank" rel="noopener">Abrir publicación original en portal ↗</a>`
+      : `<span style="font-size:0.76rem; color:#64748B;">Ref: ${item.url || 'Registro de campo'}</span>`;
+
+    document.getElementById('modalTitle').textContent = `Ficha Técnica — Predio #${item.id} (${item.parroquia})`;
+    document.getElementById('modalBody').innerHTML = `
+      <div class="detail-grid">
+        <div class="detail-item"><span>Parroquia</span><strong>${item.parroquia}</strong></div>
+        <div class="detail-item"><span>Clasificación</span><strong>${item.zona}</strong></div>
+        <div class="detail-item"><span>Superficie Total</span><strong>${item.metraje.toLocaleString('en-US')} m²</strong></div>
+        <div class="detail-item"><span>Valor Total</span><strong>$${item.valor.toLocaleString('en-US')}</strong></div>
+        <div class="detail-item"><span>Precio Unitario / m²</span><strong style="color:#B80C28;">$${item.valM2.toFixed(2)} / m²</strong></div>
+        <div class="detail-item"><span>Topografía</span><strong>${item.topografia}</strong></div>
+        <div class="detail-item"><span>Alcantarillado</span><strong>${item.alcantarillado}</strong></div>
+        <div class="detail-item"><span>Servicios Básicos</span><strong>${item.servicios}</strong></div>
+      </div>
+      <div class="benchmark-box">${compText}</div>
+      <div class="modal-footer">
+        ${sourceHtml}
+        <button class="btn-primary-modal" onclick="closeModal()">Cerrar</button>
+      </div>
+    `;
+    document.getElementById('fichaModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('fichaModal').classList.remove('open');
   }
 
   initMap();
