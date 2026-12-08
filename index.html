@@ -1591,28 +1591,30 @@
         }
       }
 
-      const labelIcon = L.divIcon({
-        className: 'custom-parish-pin',
-        iconSize: [148, 26],
-        iconAnchor: [74, 13],
-        html: `<div style="
-          background:${isSelected ? '#B80C28' : '#FFFFFF'};
-          color:${isSelected ? '#FFFFFF' : '#0F172A'};
-          border:2px solid ${isSelected ? '#F2B705' : '#B80C28'};
-          padding:3px 8px;
-          border-radius:6px;
-          font-size:11px;
-          font-weight:700;
-          text-align:center;
-          white-space:nowrap;
-          box-shadow:0 2px 6px rgba(15,23,42,0.22);
-          cursor:pointer;
-        ">${parish} · $${pondM2.toFixed(0)}/m²</div>`
-      });
+      if (selectedParish !== 'TODAS') {
+        const labelIcon = L.divIcon({
+          className: 'custom-parish-pin',
+          iconSize: [148, 26],
+          iconAnchor: [74, 13],
+          html: `<div style="
+            background:${isSelected ? '#B80C28' : '#FFFFFF'};
+            color:${isSelected ? '#FFFFFF' : '#0F172A'};
+            border:2px solid ${isSelected ? '#F2B705' : '#B80C28'};
+            padding:3px 8px;
+            border-radius:6px;
+            font-size:11px;
+            font-weight:700;
+            text-align:center;
+            white-space:nowrap;
+            box-shadow:0 2px 6px rgba(15,23,42,0.22);
+            cursor:pointer;
+          ">${parish} · $${pondM2.toFixed(0)}/m²</div>`
+        });
 
-      const marker = L.marker(labelPos, { icon: labelIcon }).addTo(layersGroup);
-      marker.bindPopup(popupHtml);
-      marker.on('click', () => selectParish(isSelected ? 'TODAS' : parish));
+        const marker = L.marker(labelPos, { icon: labelIcon }).addTo(layersGroup);
+        marker.bindPopup(popupHtml);
+        marker.on('click', () => selectParish(isSelected ? 'TODAS' : parish));
+      }
     });
 
     if (selectedParish === 'TODAS' && allBounds.isValid()) {
@@ -1831,7 +1833,7 @@
         'Error Cuadrático Medio: %{z:.4f}<extra></extra>'
     };
 
-    const minPointTrace = {
+   const minPointTrace = {
       type: 'scatter3d',
       mode: 'markers+text',
       x: [t0Opt],
@@ -1842,11 +1844,11 @@
         color: '#0F172A',
         line: { color: '#F2B705', width: 2 }
       },
-      text: [`Mínimo Global (Base=$${Math.round(reg.theta0).toLocaleString()}, Marginal=$${reg.theta1.toFixed(1)}/m²)`],
-      textposition: 'top right',
+      text: ['Mínimo Global MCO'],
+      textposition: 'bottom center',
       textfont: {
-        size: 10,
-        color: '#B80C28',
+        size: 11,
+        color: '#0F172A',
         family: 'Inter'
       },
       hovertemplate:
